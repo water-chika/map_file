@@ -13,6 +13,8 @@
 #include <unistd.h>
 #endif
 
+namespace map_file {
+
 #ifdef _WIN32
 class file_mapping {
 public:
@@ -67,17 +69,41 @@ public:
     mmaped_ptr =
         mmap(NULL, m_size, PROT_READ, MAP_PRIVATE, m_file_descriptor, 0);
   }
-  file_mapping(const spirv_file &file) = delete;
-  file_mapping(spirv_file &&file) = delete;
+  file_mapping(const file_mapping &file) = delete;
+  file_mapping(file_mapping &&file)
+      :
+      m_file_descriptor{file.m_file_descriptor},
+      m_size{file.m_size},
+      mmaped_ptr{file.mmaped_ptr}
+      {
+          file.m_file_descriptor = -1;
+          file.m_size = 0;
+          file.mmaped_ptr = nullptr;
+  }
   ~file_mapping() {
-    munmap(mmaped_ptr, m_size);
-    close(m_file_descriptor);
+    if (mmaped_ptr != nullptr) {
+        munmap(mmaped_ptr, m_size);
+    }
+    if (m_file_descriptor != -1) {
+        close(m_file_descriptor);
+    }
   }
   file_mapping &operator=(const file_mapping &file) = delete;
-  file_mapping &operator=(file_mapping &&file) = delete;
+  file_mapping &operator=(file_mapping &&file) {
+      m_file_descriptor = file.m_file_descriptor;
+      m_size = file.m_size;
+      mmaped_ptr = file.mmaped_ptr;
+      file.m_file_descriptor = -1;
+      file.m_size = 0;
+      file.mmaped_ptr = nullptr;
+      return *this;
+  }
 
   const uint32_t *data() const {
     return static_cast<const uint32_t *>(mmaped_ptr);
+  }
+  uint32_t *data() {
+    return static_cast<uint32_t *>(mmaped_ptr);
   }
   size_t size() const { return m_size; }
 
@@ -91,3 +117,6 @@ private:
 auto map_file(std::filesystem::path path) {
 	return file_mapping{path};
 }
+
+}
+

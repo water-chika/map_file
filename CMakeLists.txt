@@ -6,7 +6,7 @@ add_library(map_file INTERFACE
     map_file.hpp
 )
 
-target_include_directories(map_file INTERFACE ${CMAKE_SOURCE_DIR})
+target_include_directories(map_file INTERFACE ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_compile_features(map_file INTERFACE cxx_std_20)
 
