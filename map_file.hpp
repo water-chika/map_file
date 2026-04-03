@@ -5,7 +5,7 @@
 #include <vector>
 
 #ifdef WIN32
-#include <Windows.h>
+#include <win32_helper.hpp>
 #endif
 #ifdef __unix__
 #include <fcntl.h>
@@ -16,6 +16,7 @@
 namespace map_file {
 
 #ifdef _WIN32
+using namespace win32_helper;
 class file_mapping {
 public:
   file_mapping(std::filesystem::path path) :
@@ -48,8 +49,11 @@ public:
 	file.mmaped_ptr = nullptr;
   }
 
-  const uint32_t *data() const {
-    return static_cast<const uint32_t *>(mmaped_ptr);
+  auto data() const {
+    return static_cast<const uint8_t *>(mmaped_ptr);
+  }
+  auto data() {
+    return static_cast<uint8_t *>(mmaped_ptr);
   }
   // file size
   size_t size() const { return m_size; }
