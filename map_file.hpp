@@ -5,7 +5,8 @@
 #include <vector>
 
 #ifdef WIN32
-#include <win32_helper.hpp>
+#include <Windows.h>
+//#include <win32_helper.hpp>
 #endif
 #ifdef __unix__
 #include <fcntl.h>
@@ -16,7 +17,7 @@
 namespace map_file {
 
 #ifdef _WIN32
-using namespace win32_helper;
+//using namespace win32_helper;
 class file_mapping {
 public:
   file_mapping(std::filesystem::path path) :
